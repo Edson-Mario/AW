@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/proxyrc.json",
+  "/api": {
+    "target": "http://localhost:5230",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/uploads": {
+    "target": "http://localhost:5230",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

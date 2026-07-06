@@ -1,0 +1,52 @@
+<div class="explore-page">
+  <div class="explore-header">
+    <h1>{{ isSearching ? 'Resultados da pesquisa' : 'Explorar' }}</h1>
+    <div class="search-bar">
+      <input
+        type="text"
+        placeholder="Pesquisar por nome..."
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearchSubmit()"
+      />
+      <button class="btn-search" (click)="onSearchSubmit()">Pesquisar</button>
+    </div>
+  </div>
+
+  <div class="user-grid" *ngIf="!loading() || users().length > 0">
+    <div class="user-card" *ngFor="let user of users(); trackBy: trackByUserId">
+      <div class="card-avatar">
+        <img *ngIf="user.fotoPerfil" [src]="user.fotoPerfil" alt="avatar" loading="lazy" />
+        <svg *ngIf="!user.fotoPerfil" class="avatar-fallback-svg" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </svg>
+      </div>
+      <div class="card-info">
+        <a [routerLink]="['/profile', user.id]" class="card-name">{{ user.nome }}</a>
+        <span class="card-stats">{{ user.seguidoresCount ?? 0 }} seguidores</span>
+        <span class="badge-private" *ngIf="user.privacidade === 'privado'">Privado</span>
+      </div>
+      <button
+        class="btn-follow-card"
+        [class.following]="user.isFollowing"
+        [class.pending]="user.isRequestPending"
+        (click)="toggleFollow(user)"
+      >
+        <ng-container *ngIf="user.isFollowing">A seguir</ng-container>
+        <ng-container *ngIf="user.isRequestPending">Pedido enviado</ng-container>
+        <ng-container *ngIf="!user.isFollowing && !user.isRequestPending">Seguir</ng-container>
+      </button>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="loading() && users().length === 0">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="empty" *ngIf="!loading() && users().length === 0">
+    <p>{{ isSearching ? 'Nenhum utilizador encontrado.' : 'Nenhum utilizador para mostrar.' }}</p>
+  </div>
+
+  <div class="load-more" *ngIf="hasMore && users().length > 0 && !loading()">
+    <button class="btn-load-more" (click)="loadMore()">Carregar mais</button>
+  </div>
+</div>

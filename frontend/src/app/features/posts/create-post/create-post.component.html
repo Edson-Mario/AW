@@ -1,0 +1,40 @@
+<div class="create-post" [class.expanded]="expanded">
+  <div class="create-header">
+    <div class="avatar">
+      <img *ngIf="auth.currentUser()?.fotoPerfil" [src]="auth.currentUser()?.fotoPerfil" alt="avatar" />
+      <svg *ngIf="!auth.currentUser()?.fotoPerfil" class="avatar-fallback-svg" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+      </svg>
+    </div>
+    <input
+      type="text"
+      placeholder="No que está a pensar?"
+      [(ngModel)]="texto"
+      (focus)="expanded = true"
+      (keyup.enter)="submit()"
+    />
+  </div>
+
+  <div class="create-preview" *ngIf="imagemUrl() || videoUrl()">
+    <div class="preview-item" *ngIf="imagemUrl() as url">
+      <img [src]="url" alt="preview" />
+      <button class="btn-remove" (click)="removeMedia('imagem')">&times;</button>
+    </div>
+    <div class="preview-item" *ngIf="videoUrl() as url">
+      <video [src]="url" controls></video>
+      <button class="btn-remove" (click)="removeMedia('video')">&times;</button>
+    </div>
+  </div>
+
+  <div class="create-actions" *ngIf="expanded">
+    <div class="create-options">
+      <input #fotoInput type="file" accept="image/*" (change)="onFileSelected($event, 'imagem')" hidden />
+      <button class="option-btn" (click)="fotoInput.click()" [disabled]="uploading()">&#128247; Foto</button>
+      <input #videoInput type="file" accept="video/*" (change)="onFileSelected($event, 'video')" hidden />
+      <button class="option-btn" (click)="videoInput.click()" [disabled]="uploading()">&#127909; Vídeo</button>
+    </div>
+    <button class="btn-publish" (click)="submit()" [disabled]="loading() || (!texto.trim() && !imagemUrl() && !videoUrl())">
+      {{ loading() ? '...' : 'Publicar' }}
+    </button>
+  </div>
+</div>
